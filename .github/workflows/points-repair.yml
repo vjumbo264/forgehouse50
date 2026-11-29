@@ -6,7 +6,7 @@ on:
         description: "dry (report only) or apply (credit missing reading points, idempotent)"
         default: dry
         type: choice
-        options: [dry, apply]
+        options: [dry, apply, diag]
 permissions:
   contents: write
 jobs:
@@ -26,6 +26,6 @@ jobs:
         run: |
           git config user.name "ForgeHouse Builder"
           git config user.email "builder@forgehouse50.invalid"
-          git add docs/POINTS_REPAIR.md
+          git add docs/POINTS_REPAIR.md docs/POINTS_DIAG.md 2>/dev/null || true
           git commit -m "docs: points repair report (${{ inputs.mode }}) [skip ci]" || echo "no change"
           git push

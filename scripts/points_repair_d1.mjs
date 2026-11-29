@@ -31,6 +31,28 @@ function stmt(sql, bound = []) {
 }
 const db = { prepare: (sql) => stmt(sql) };
 
+if (MODE === 'diag') {
+  // Read-only: days with quiz points but no reading_completed ledger row, with the reading_progress state.
+  const { results: qd } = await db.prepare(
+    `SELECT pr.id AS id, pr.name AS name, p.day_number AS day_number, p.points AS quiz_pts,
+            rp.completed AS completed, rp.final_chapter_reached_at AS fcr, rp.reading_seconds AS secs,
+            (SELECT COUNT(*) FROM points x WHERE x.user_id = p.user_id AND x.day_number = p.day_number AND x.action = 'reading_completed') AS has_reading
+       FROM points p
+       JOIN profiles pr ON pr.id = p.user_id
+       LEFT JOIN reading_progress rp ON rp.user_id = p.user_id AND rp.day_number = p.day_number
+      WHERE p.action LIKE 'quiz%' AND pr.role != 'admin' AND COALESCE(pr.is_smoke_test,0) = 0
+        AND NOT EXISTS (SELECT 1 FROM points x WHERE x.user_id = p.user_id AND x.day_number = p.day_number AND x.action = 'reading_completed')
+      ORDER BY pr.created_at, p.day_number`
+  ).all();
+  let d = `# Points diagnostic (read-only)\n\nRun at: ${new Date().toISOString()}\n\nQuiz points exist but no reading_completed ledger row for that day.\n\n| Member | Day | Quiz pts | reading_progress.completed | final chapter reached | reading secs |\n|---|---|---|---|---|---|\n`;
+  for (const r of qd) d += `| ${r.id.slice(0, 8)}… ${(r.name || '-').split(' ')[0]} | ${r.day_number} | ${r.quiz_pts} | ${r.completed ?? 'no row'} | ${r.fcr ? 'yes' : 'no'} | ${r.secs ?? '-'} |\n`;
+  d += `\nTotal such member-days: ${qd.length}\n`;
+  fs.mkdirSync('docs', { recursive: true });
+  fs.writeFileSync('docs/POINTS_DIAG.md', d);
+  console.log('diag rows=' + qd.length);
+  process.exit(0);
+}
+
 const { results: members } = await db.prepare(
   `SELECT id, name FROM profiles WHERE role != 'admin' AND COALESCE(is_smoke_test,0)=0 AND email_verified=1 ORDER BY created_at`
 ).all();
