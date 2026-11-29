@@ -124,7 +124,7 @@ async function main() {
   });
   assert.equal(badTokRes.status, 401);
   const badTokJson = await badTokRes.json();
-  assert.equal(badTokJson.reason, 'session_invalid');
+  assert.equal(badTokJson.reason, 'token_revoked');
 
   // 6. Logout revokes that session only
   const logoutRes = await fetch(`${TARGET_URL}/api/auth/logout`, {

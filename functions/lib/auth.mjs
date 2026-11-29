@@ -95,7 +95,7 @@ export async function resolveSession(request, env) {
   if (!token) {
     return {
       user: null,
-      reason: detectMalformedToken(request) ? 'session_invalid' : 'session_missing',
+      reason: detectMalformedToken(request) ? 'token_revoked' : 'token_missing',
     };
   }
 
@@ -111,7 +111,7 @@ export async function resolveSession(request, env) {
     const adminExpMs = Date.parse(adminRow.expires_at);
     if (!Number.isFinite(adminExpMs) || adminExpMs < nowMs) {
       await env.DB.prepare('DELETE FROM admin_sessions WHERE id = ?').bind(token).run();
-      return { user: null, reason: 'session_expired' };
+      return { user: null, reason: 'token_expired' };
     }
     // Throttle refresh of last_seen to >= 15 min to avoid D1 write burn on chat polls
     const admSeenMs = adminRow.last_seen_at ? Date.parse(adminRow.last_seen_at) : 0;
@@ -140,12 +140,12 @@ export async function resolveSession(request, env) {
     FROM sessions s JOIN profiles p ON p.id = s.user_id
     LEFT JOIN profile_pictures pic ON pic.user_id = p.id
     WHERE s.id = ?`).bind(token).first();
-  if (!row) return { user: null, reason: 'session_invalid' };
+  if (!row) return { user: null, reason: 'token_revoked' };
 
   const expMs = Date.parse(row.expires_at);
   if (!Number.isFinite(expMs) || expMs < nowMs) {
     await env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(token).run();
-    return { user: null, reason: 'session_expired' };
+    return { user: null, reason: 'token_expired' };
   }
 
   // Throttle rolling renewal (last_seen_at + expires_at) to >= 15 min to avoid D1 write burn on chat polls
@@ -183,8 +183,8 @@ export async function requireUser(request, env) {
       return {
         user: null,
         response: json({
-          error: reason === 'session_expired' ? 'Session expired. Please sign in again.' : 'Not authenticated',
-          reason: reason || 'session_invalid',
+          error: reason === 'token_expired' ? 'Session expired. Please sign in again.' : 'Not authenticated',
+          reason: reason || 'token_revoked',
         }, 401),
       };
     }

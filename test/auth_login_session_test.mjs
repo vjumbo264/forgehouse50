@@ -133,7 +133,7 @@ const rMeExpired = await me({
 });
 assert.equal(rMeExpired.status, 401);
 const expiredBody = await rMeExpired.json();
-assert.equal(expiredBody.reason, 'session_expired');
+assert.equal(expiredBody.reason, 'token_expired');
 const deletedExpired = await db.prepare('SELECT * FROM sessions WHERE id = ?').bind(tokenA).first();
 assert.equal(deletedExpired, null);
 
@@ -215,21 +215,21 @@ assert.ok(!wrongPwdBody.error.toLowerCase().includes('session expired'));
 
 const rMissingTok = await me({ request: getReq('https://forgehouse50.pages.dev/api/auth/me'), env });
 assert.equal(rMissingTok.status, 401);
-assert.equal((await rMissingTok.json()).reason, 'session_missing');
+assert.equal((await rMissingTok.json()).reason, 'token_missing');
 
 const rInvalidTok = await me({
   request: getReq('https://forgehouse50.pages.dev/api/auth/me', { Authorization: `Bearer ${'f'.repeat(64)}` }),
   env,
 });
 assert.equal(rInvalidTok.status, 401);
-assert.equal((await rInvalidTok.json()).reason, 'session_invalid');
+assert.equal((await rInvalidTok.json()).reason, 'token_revoked');
 
 const rMalformedTok = await me({
   request: getReq('https://forgehouse50.pages.dev/api/auth/me', { Authorization: 'Bearer not-a-hex-token' }),
   env,
 });
 assert.equal(rMalformedTok.status, 401);
-assert.equal((await rMalformedTok.json()).reason, 'session_invalid');
+assert.equal((await rMalformedTok.json()).reason, 'token_revoked');
 
 // Simulated D1 outage: MUST return 503 (never 401!)
 const brokenEnv = {
