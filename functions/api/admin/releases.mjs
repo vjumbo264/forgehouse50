@@ -3,7 +3,7 @@
 
 import { json, badRequest, forbidden, notFound, readJson, nowIso, uuid } from '../../lib/http.mjs';
 import { requireUser, requireAdmin } from '../../lib/auth.mjs';
-import { syncReleasesFromGitHub } from '../../lib/releases.mjs';
+import { syncReleasesFromGitHub, getSyncStatus } from '../../lib/releases.mjs';
 
 const NO_STORE = { 'Cache-Control': 'no-cache, no-store, must-revalidate' };
 const BRIDGE_DISPATCH_URL =
@@ -60,8 +60,10 @@ export async function onRequestGet({ request, env }) {
     };
   });
 
+  const sync_status = await getSyncStatus(env);
   return json({
     ok: true,
+    sync_status,
     releases,
     audit_log: auditRows || [],
   }, 200, NO_STORE);

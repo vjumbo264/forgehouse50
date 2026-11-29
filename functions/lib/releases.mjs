@@ -28,9 +28,21 @@ export async function syncReleasesFromGitHub(env, { force = false } = {}) {
       headers['Authorization'] = `Bearer ${env.GITHUB_PAT}`;
     }
 
-    const res = await fetch(`https://api.github.com/repos/${NEW_REPO}/releases?per_page=20`, { headers });
-    if (!res.ok) return;
+    const listUrl = `https://api.github.com/repos/${NEW_REPO}/releases?per_page=30`;
+    let res = await fetch(listUrl, { headers });
+    // The repo is public: a stale/invalid GITHUB_PAT must never block the sync.
+    if ((res.status === 401 || res.status === 403) && headers.Authorization) {
+      const anon = { ...headers };
+      delete anon.Authorization;
+      res = await fetch(listUrl, { headers: anon });
+      if (res.ok) headers.Authorization = undefined;
+    }
+    if (!res.ok) {
+      await recordSync(env, nowMs, `GitHub responded ${res.status}`);
+      return;
+    }
     const releases = await res.json();
+    const syncErrors = [];
 
     await env.DB.prepare(
       `INSERT INTO programme_config (key, value, updated_at)
@@ -44,6 +56,7 @@ export async function syncReleasesFromGitHub(env, { force = false } = {}) {
     const existingMap = new Map((existingRows || []).map(r => [r.version_code, r]));
 
     for (const r of releases || []) {
+      try {
       if (r.draft) continue;
       const tag = r.tag_name || '';
       const versionMatch = tag.match(/^v?(\d+)$/);
@@ -102,6 +115,29 @@ export async function syncReleasesFromGitHub(env, { force = false } = {}) {
         JSON.stringify(changelogArr),
         initialRollout
       ).run();
+      } catch (e) {
+        syncErrors.push(`${r?.tag_name || '?'}: ${String(e?.message || e).slice(0, 120)}`);
+      }
     }
-  } catch (_) {}
+    await recordSync(env, nowMs, syncErrors.length ? syncErrors.slice(0, 3).join(' | ') : '');
+  } catch (e) {
+    try { await recordSync(env, Date.now(), String(e?.message || e).slice(0, 160)); } catch (_) {}
+  }
+}
+
+async function recordSync(env, nowMs, error) {
+  await env.DB.prepare(
+    `INSERT INTO programme_config (key, value, updated_at)
+     VALUES ('last_github_release_sync_error', ?, strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+  ).bind(String(error || '')).run();
+}
+
+export async function getSyncStatus(env) {
+  try {
+    const e = await env.DB.prepare("SELECT value, updated_at FROM programme_config WHERE key = 'last_github_release_sync_error'").first();
+    return { error: e?.value || '', checked_at: e?.updated_at || null };
+  } catch (_) {
+    return { error: '', checked_at: null };
+  }
 }
