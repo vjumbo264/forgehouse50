@@ -21,7 +21,7 @@
 // day ahead of their own schedule (same rule as read/complete).
 import { json, badRequest, readJson, uuid, conflict, forbidden } from '../../lib/http.mjs';
 import { requireUser } from '../../lib/auth.mjs';
-import { awardPoints } from '../../lib/points.mjs';
+import { awardPoints, reconcileReadingPoints } from '../../lib/points.mjs';
 import { ensureUserCalendar, elapsedDays, utcToday, TOTAL_DAYS } from '../../lib/calendar.mjs';
 import { gradeDay, questionsForDay } from '../../lib/quiz_questions.mjs';
 
@@ -93,9 +93,15 @@ export async function onRequestPost({ request, env }) {
     { dayNumber: n, points: quizValue, reason: `quiz ${graded.score}/${graded.total}` }
   );
 
+  // m1: if the day is already recorded complete but its reading award rows are
+  // missing, credit them now (idempotent, same keys as read/complete).
+  let reading_points_healed = 0;
+  try { reading_points_healed = (await reconcileReadingPoints(env.DB, user.id, { dayNumber: n })).credited; } catch (_) { /* quiz result must still return */ }
+
   return json({
     ok: true,
     day_number: n,
+    reading_points_healed,
     score: graded.score,
     total: graded.total,
     passed: !!graded.passed,            // informational only — never a gate

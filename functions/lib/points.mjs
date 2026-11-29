@@ -34,6 +34,62 @@ export async function awardPoints(db, userId, action, idempotencyKey, { dayNumbe
   return { awarded, points: awarded ? value : 0 };
 }
 
+// ── Reading-award reconciliation (fix_round_nov29 / m1) ────────────────────
+// The points table is an immutable ledger (rows are only ever inserted) and the
+// total is ALWAYS SUM(points). A reading-completed day must have exactly one
+// reading_completed row (and, when read on time, one daily_streak row). This
+// helper finds days recorded as genuinely completed (final_chapter_reached_at
+// set by POST /api/read/complete) whose award rows are missing, and credits them
+// through awardPoints, i.e. with the same idempotency keys the normal flow uses,
+// so running it twice (or racing the normal flow) can never double-credit.
+// Days marked complete by an admin adjustment (no final_chapter_reached_at) are
+// intentionally NOT credited.
+export const REPAIR_REASON = 'reading points missing, repaired Nov 2026';
+
+export async function findMissingReadingAwards(db, userId, { dayNumber = null } = {}) {
+  const { results } = await db.prepare(
+    `SELECT day_number, completed_at, updated_at, final_chapter_reached_at
+       FROM reading_progress WHERE user_id = ? AND completed = 1 ORDER BY day_number`
+  ).bind(userId).all();
+  const rows = (results || []).filter(r => dayNumber == null || r.day_number === dayNumber);
+  if (rows.length === 0) return [];
+  const { results: have } = await db.prepare('SELECT idempotency_key FROM points WHERE user_id = ?').bind(userId).all();
+  const keys = new Set((have || []).map(r => r.idempotency_key));
+  const { rows: cal } = await ensureUserCalendar(db, userId);
+  const sched = new Map((cal || []).map(r => [r.day_number, r.date]));
+  const missing = [];
+  for (const r of rows) {
+    if (!r.final_chapter_reached_at) continue; // admin-marked day: leave alone
+    const n = r.day_number;
+    const compDate = watDateOf(r.completed_at || r.updated_at);
+    const onTime = Boolean(compDate && sched.get(n) && compDate <= sched.get(n));
+    if (!keys.has(`reading_completed:${userId}:${n}`)) {
+      missing.push({ day_number: n, action: 'reading_completed', points: POINT_VALUES.reading_completed, key: `reading_completed:${userId}:${n}` });
+    }
+    if (onTime && !keys.has(`daily_streak:${userId}:${n}`)) {
+      missing.push({ day_number: n, action: 'daily_streak', points: POINT_VALUES.daily_streak, key: `daily_streak:${userId}:${n}` });
+    }
+  }
+  const finished = (results || []).filter(r => r.final_chapter_reached_at).length;
+  if (dayNumber == null && finished >= 50 && !keys.has(`programme_completed:${userId}`)) {
+    missing.push({ day_number: null, action: 'programme_completed', points: POINT_VALUES.programme_completed, key: `programme_completed:${userId}` });
+  }
+  return missing;
+}
+
+// Heals (or, with dryRun, only reports) missing reading awards for one user.
+export async function reconcileReadingPoints(db, userId, { dayNumber = null, dryRun = false, reason = REPAIR_REASON } = {}) {
+  const missing = await findMissingReadingAwards(db, userId, { dayNumber });
+  let credited = 0;
+  const applied = [];
+  for (const m of missing) {
+    if (dryRun) continue;
+    const r = await awardPoints(db, userId, m.action, m.key, { dayNumber: m.day_number, reason });
+    if (r.awarded) { credited += r.points; applied.push(m); }
+  }
+  return { missing, applied, credited };
+}
+
 export async function totalPoints(db, userId) {
   const row = await db.prepare('SELECT COALESCE(SUM(points),0) AS total FROM points WHERE user_id = ?').bind(userId).first();
   return row?.total ?? 0;

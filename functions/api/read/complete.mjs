@@ -11,7 +11,7 @@
 
 import { json, badRequest, readJson, uuid, nowIso, conflict, forbidden } from '../../lib/http.mjs';
 import { requireUser } from '../../lib/auth.mjs';
-import { awardPoints } from '../../lib/points.mjs';
+import { awardPoints, reconcileReadingPoints } from '../../lib/points.mjs';
 import { ensureUserCalendar, elapsedDays, userDayMap, TOTAL_DAYS } from '../../lib/calendar.mjs';
 import { getRestDayStatus, getWatDateAndMinutes } from '../../lib/rest_day.mjs';
 
@@ -44,7 +44,14 @@ export async function onRequestPost({ request, env }) {
   ).bind(targetUserId, n).first();
 
   if (progress?.completed) {
-    return json({ ok: true, already_completed: true, day_number: n, points_awarded: 0 });
+    // m1: a day can be recorded complete while its award rows are missing (earlier
+    // failures/partial writes). Heal it here, idempotently, so a retry always ends
+    // with both awards present. Admin-marked days (no final_chapter_reached_at) are skipped.
+    let healed = 0;
+    if (!isAdmin) {
+      try { healed = (await reconcileReadingPoints(env.DB, targetUserId, { dayNumber: n })).credited; } catch (_) { /* never fail a retry */ }
+    }
+    return json({ ok: true, already_completed: true, day_number: n, points_awarded: healed });
   }
 
   // ── Sequential + read-ahead + rest-day guards (i6) ─────────────────────
