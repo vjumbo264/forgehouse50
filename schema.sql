@@ -470,3 +470,18 @@ CREATE TABLE IF NOT EXISTS app_releases (
 
 INSERT OR IGNORE INTO programme_config (key, value, updated_at)
 VALUES ('rest_day_catchup_cutoff_time', '19:00', strftime('%Y-%m-%dT%H:%M:%fZ','now'));
+
+-- m2 (fix_round_nov29): anonymous app install-failure reports (no personal data).
+CREATE TABLE IF NOT EXISTS install_reports (
+  id                     TEXT PRIMARY KEY,
+  reason                 TEXT NOT NULL,
+  status_code            INTEGER,
+  system_message         TEXT,
+  device_model           TEXT,
+  android_version        TEXT,
+  abis                   TEXT,
+  installed_version_code INTEGER,
+  offered_version_code   INTEGER,
+  created_at             TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_install_reports_reason ON install_reports (reason);
