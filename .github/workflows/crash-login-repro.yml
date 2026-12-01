@@ -1,0 +1,50 @@
+name: "Crash repro logged in (emulator)"
+on:
+  push: { branches: [crash-dec1-login] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  repro:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { api: [34, 35] }
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Provision smoke member
+        run: node scripts/provision_smoke.mjs
+      - name: Download APKs
+        run: |
+          mkdir -p apks
+          for v in 40 45 50 51 52; do curl -sL -o apks/v$v.apk "https://github.com/vjumbo264/forgehouse50-android/releases/download/v$v/forgehouse50-v$v.apk"; done; ls -l apks
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - name: Scenarios
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: ./scripts/emu/crash_login.sh crash_logs/api${{ matrix.api }} apks
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "login-logs-api${{ matrix.api }}", path: crash_logs }
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name ci; git config user.email ci@forgehouse50.invalid
+          mkdir -p docs/crash_logs/api${{ matrix.api }}
+          cp crash_logs/api${{ matrix.api }}/summary.txt crash_logs/api${{ matrix.api }}/*.trace docs/crash_logs/api${{ matrix.api }}/ 2>/dev/null || true
+          git add docs/crash_logs; git commit -m "ci: login crash repro api${{ matrix.api }}" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }} && break; sleep $((RANDOM%8+2)); done
+      - name: Remove smoke member
+        if: always()
+        run: node scripts/provision_smoke.mjs --cleanup
