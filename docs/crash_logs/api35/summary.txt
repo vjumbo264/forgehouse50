@@ -1,0 +1,21 @@
+OK     fresh52_after_login :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining closes on 21 Oct 2026 | New here? Create an account | Password | Read the New Testament in 50 reading days. | Sign in | smoke-crash@f
+OK     fresh52_relaunch :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     fresh52_relaunch2 :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     fresh51_after_login :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in | smoke-crash@forgehouse50.invalid | •••••••••••••••••••
+OK     fresh51_relaunch :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     fresh51_relaunch2 :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     fresh50_after_login :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in | smoke-crash@forgehouse50.invalid | •••••••••••••••••••
+OK     fresh50_relaunch :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     fresh50_relaunch2 :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     fresh45_after_login :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in | smoke-crash@forgehouse50.invalid | •••••••••••••••••••
+OK     fresh45_relaunch :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     fresh45_relaunch2 :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     up40_52_after_login :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in | smoke-crash@forgehouse50.invalid | •••••••••••••••••••
+OK     up40_52_relaunch :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     up40_52_relaunch2 :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     up45_52_after_login :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in | smoke-crash@forgehouse50.invalid | •••••••••••••••••••
+OK     up45_52_relaunch :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     up45_52_relaunch2 :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     up50_52_after_login :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in | smoke-crash@forgehouse50.invalid | •••••••••••••••••••
+OK     up50_52_relaunch :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
+OK     up50_52_relaunch2 :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
