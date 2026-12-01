@@ -15,7 +15,7 @@ verdict() { # name
 login() {
   for i in 1 2 3 4 5 6; do [ "$(python3 $D/ui.py edits)" -ge 2 ] && break; sleep 4; done
   python3 $D/ui.py type 0 "$SMOKE_EMAIL"; python3 $D/ui.py type 1 "$SMOKE_PASS"; adb shell input keyevent 111; sleep 1
-  python3 $D/ui.py taptext "sign in" last || python3 $D/ui.py taptext "sign in"
+  python3 $D/ui.py taptext "sign in"
   sleep 14
 }
 scenario() { # name basever [upgradeto]

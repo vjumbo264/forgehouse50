@@ -20,6 +20,9 @@ elif cmd=='type':
     if i<len(e): tap(e[i]); subprocess.run(['adb','shell','input','text',sys.argv[3]])
     else: print('NOEDIT'); sys.exit(2)
 elif cmd=='taptext':
-    t=sys.argv[2].lower(); m=[n for n in nodes if t in ((n.get('text') or '')+' '+(n.get('content-desc') or '')).lower() and n.get('clickable')=='true' or (t==(n.get('text') or '').lower())]
-    if m: tap(m[-1] if len(sys.argv)>3 else m[0])
+    t=sys.argv[2].lower()
+    exact=[n for n in nodes if (n.get('text') or n.get('content-desc') or '').strip().lower()==t]
+    part=[n for n in nodes if t in (n.get('text') or '').lower() and n.get('clickable')=='true']
+    m=exact or part
+    if m: tap(m[0])
     else: print('NOTEXT'); sys.exit(2)
