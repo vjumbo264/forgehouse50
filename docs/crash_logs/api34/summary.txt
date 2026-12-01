@@ -16,6 +16,6 @@ OK     up40_52_relaunch2 :: Admin sign in | Email | ForgeHouse 50 | Forgot passw
 OK     up45_52_after_login :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in | smoke-crash@forgehouse50.invalid | •••••••••••••••••••
 OK     up45_52_relaunch :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
 OK     up45_52_relaunch2 :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
-OK     up50_52_after_login :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in | smoke-crash@forgehouse50.invalid | •••••••••••••••••••
+OK     up50_52_after_login :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in | •••••••••••••••••••••••••
 OK     up50_52_relaunch :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
 OK     up50_52_relaunch2 :: Admin sign in | Email | ForgeHouse 50 | Forgot password? | Joining has closed | Password | Read the New Testament in 50 reading days. | Sign in
