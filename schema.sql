@@ -485,3 +485,29 @@ CREATE TABLE IF NOT EXISTS install_reports (
   created_at             TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_install_reports_reason ON install_reports (reason);
+
+
+-- OTP incident Dec 5: every email send attempt is logged (no code values, no full addresses).
+CREATE TABLE IF NOT EXISTS email_log (
+  id              TEXT PRIMARY KEY,
+  created_at      TEXT NOT NULL,
+  kind            TEXT NOT NULL,          -- password_reset | verify_email | guard | other
+  status          TEXT NOT NULL,          -- sent | failed | skipped_quota | no_account | warn_80
+  provider_status INTEGER,
+  message_id      TEXT,
+  error_code      TEXT,
+  addr_hash       TEXT,                   -- truncated SHA-256 of the lower-cased address
+  addr_masked     TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_email_log_created ON email_log (created_at);
+CREATE INDEX IF NOT EXISTS idx_email_log_addr ON email_log (addr_hash, kind, created_at);
+
+-- Leader-issued one-time sign-in codes: audit only (who, for whom, when). Never the code.
+CREATE TABLE IF NOT EXISTS reset_code_audit (
+  id             TEXT PRIMARY KEY,
+  issued_by      TEXT NOT NULL,
+  target_user_id TEXT NOT NULL,
+  otp_id         TEXT,
+  created_at     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_reset_code_audit_by ON reset_code_audit (issued_by, created_at);

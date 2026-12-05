@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Help a member sign in · ForgeHouse 50</title>
+<style>
+body{margin:0;background:#0f1216;color:#e8e4da;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 18px}h1{font-size:22px}h1 span{color:#c9a227}
+input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2c3542;background:#171c23;color:#e8e4da;margin:6px 0}
+button{background:#c9a227;color:#111;border:0;font-weight:700;cursor:pointer}button.alt{background:#262d38;color:#e8e4da}
+.card{background:#171c23;border:1px solid #262d38;border-radius:14px;padding:16px;margin:14px 0}
+.code{font-size:40px;letter-spacing:10px;text-align:center;color:#c9a227;font-weight:700;margin:10px 0}.muted{color:#8b93a1;font-size:13px}.err{color:#ff8a80}
+.row{display:flex;gap:8px;align-items:center}.row button{width:auto;padding:8px 14px}
+</style></head><body><main>
+<h1>ForgeHouse <span>50</span> · Help a member sign in</h1>
+<p class="muted">For leaders. Generate a one-time code (works once, expires in 15 minutes) and send it to the member by chat or WhatsApp. You never see or set their password.</p>
+<div id="login" class="card" hidden>
+  <strong>Leader sign-in</strong>
+  <input id="u" placeholder="Admin username" autocomplete="username">
+  <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="loginBtn">Sign in</button><div id="loginErr" class="err"></div>
+</div>
+<div id="tool" class="card" hidden>
+  <input id="q" placeholder="Search member by name or email" autocomplete="off">
+  <button id="searchBtn">Search</button><div id="searchErr" class="err"></div>
+  <div id="results"></div>
+</div>
+<div id="out" class="card" hidden>
+  <div id="who" class="muted"></div><div id="code" class="code"></div>
+  <div class="muted">Shown once. Message to send:</div><div id="msg" style="margin:8px 0"></div>
+  <button id="copyBtn" class="alt">Copy message</button>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,opts){const r=await fetch(path,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},opts));let b=null;try{b=await r.json()}catch(e){}return{status:r.status,body:b||{}}}
+function show(signedIn){$('login').hidden=signedIn;$('tool').hidden=!signedIn}
+async function init(){const r=await api('/api/admin/participants');show(r.status===200)}
+$('loginBtn').onclick=async()=>{$('loginErr').textContent='';const r=await api('/api/admin/login',{method:'POST',body:JSON.stringify({username:$('u').value,password:$('p').value})});
+  if(r.status===200){$('p').value='';show(true)}else{$('loginErr').textContent=r.body.error||'Sign-in failed'}};
+$('searchBtn').onclick=async()=>{$('searchErr').textContent='';$('results').textContent='';$('out').hidden=true;
+  const r=await api('/api/admin/help_signin?q='+encodeURIComponent($('q').value));
+  if(r.status===401){show(false);return}
+  if(r.status!==200){$('searchErr').textContent=r.body.error||'Search failed';return}
+  const list=r.body.members||[];if(!list.length){$('results').textContent='No member found.';return}
+  list.forEach(m=>{const row=document.createElement('div');row.className='row';const t=document.createElement('div');t.style.flex='1';
+    t.textContent=[m.name,m.surname].filter(Boolean).join(' ')+' · '+m.email;const b=document.createElement('button');b.textContent='Generate one-time code';
+    b.onclick=()=>gen(m.id);row.append(t,b);$('results').append(row)})};
+async function gen(id){const r=await api('/api/admin/help_signin',{method:'POST',body:JSON.stringify({user_id:id})});
+  if(r.status!==200){$('searchErr').textContent=r.body.error||'Could not generate a code';return}
+  $('who').textContent='Code for '+r.body.member.name;$('code').textContent=r.body.code;$('msg').textContent=r.body.share_text;$('out').hidden=false;$('results').textContent=''}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Select and copy the text above'}};
+init();
+</script></main></body></html>

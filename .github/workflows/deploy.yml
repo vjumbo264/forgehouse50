@@ -50,6 +50,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+      - name: Post-deploy OTP email health check
+        run: node scripts/otp_health.mjs
+        env:
+          OTP_DIAG_TOKEN: ${{ secrets.OTP_DIAG_TOKEN }}
+
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock playwright

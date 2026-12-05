@@ -31,6 +31,8 @@ globalThis.fetch = async (url, opts) => {
   return originalFetch(url, opts);
 };
 
+const lastCode = () => /letter-spacing:10px[^>]*>(\d{6})</.exec(sentEmails[sentEmails.length - 1].htmlContent)[1];
+
 const env = {
   DB: db,
   BREVO_API_KEY: 'mock-brevo-key',
@@ -55,19 +57,22 @@ assert.equal(sentEmails.length, 0);
 // 2. Brevo failure deletes orphaned OTP and returns 503 instead of lying
 failNextEmail = true;
 const rFailMail = await forgotPassword({ request: makeJsonReq({ email: 'ada@example.com' }), env });
-assert.equal(rFailMail.status, 503);
+assert.equal(rFailMail.status, 424);
+assert.equal((await rFailMail.json()).result, 'delivery_failed');
 const orphan = await db.prepare("SELECT * FROM otp_codes WHERE user_id = 'u_reset_1'").first();
 assert.equal(orphan, null);
 
-// 3. Valid request sends 6-digit code via Brevo and enforces 30s cooldown
+// 3. Valid request sends 6-digit code via Brevo and enforces 60s cooldown
 failNextEmail = false;
 const rOk = await forgotPassword({ request: makeJsonReq({ email: '  ADA@example.com ' }), env });
 assert.equal(rOk.status, 200);
 assert.equal(sentEmails.length, 1);
 
 const otpRow = await db.prepare("SELECT * FROM otp_codes WHERE user_id = 'u_reset_1'").first();
-assert.ok(/^\d{6}$/.test(otpRow.code));
-assert.ok(sentEmails[0].htmlContent.includes(otpRow.code));
+assert.ok(otpRow.code.startsWith('sha256:'), 'code is stored hashed');
+const plainCode = lastCode();
+assert.ok(/^\d{6}$/.test(plainCode));
+otpRow.code = plainCode;
 
 const rCooldown = await forgotPassword({ request: makeJsonReq({ email: 'ada@example.com' }), env });
 assert.equal(rCooldown.status, 429);
@@ -109,10 +114,10 @@ const rReplay = await resetPassword({
 assert.equal(rReplay.status, 400);
 
 // 7. Expired OTP is rejected cleanly
-nowMs += 60 * 1000;
+nowMs += 61 * 1000;
 await forgotPassword({ request: makeJsonReq({ email: 'ada@example.com' }), env });
-const expRow = await db.prepare("SELECT code FROM otp_codes WHERE user_id = 'u_reset_1'").first();
-nowMs += 11 * 60 * 1000; // past 10m TTL
+const expRow = { code: lastCode() };
+nowMs += 16 * 60 * 1000; // past 15m TTL
 const rExpired = await resetPassword({
   request: makeJsonReq({ email: 'ada@example.com', code: expRow.code, new_password: 'ExpiredTestPassword1!' }),
   env,
@@ -125,7 +130,7 @@ db.prepare(
    VALUES ('u_admin_reset', 'pastor@example.com', 'Pastor', 'Dave', ?, 'av_1', 'admin', 1)`
 ).bind(oldHash).run();
 await forgotPassword({ request: makeJsonReq({ email: 'pastor@example.com' }), env });
-const adminOtp = await db.prepare("SELECT code FROM otp_codes WHERE user_id = 'u_admin_reset'").first();
+const adminOtp = { code: lastCode() };
 const rAdminReset = await resetPassword({
   request: makeJsonReq({ email: 'pastor@example.com', code: adminOtp.code, new_password: 'PastorNewPass99!' }),
   env,

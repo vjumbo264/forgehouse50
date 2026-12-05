@@ -158,8 +158,10 @@ assert.ok(adminToken);
 
 // Mock Brevo fetch for forgot/reset password
 const originalFetch = globalThis.fetch;
-globalThis.fetch = async (url) => {
+let lastMailHtml = '';
+globalThis.fetch = async (url, opts) => {
   if (String(url).includes('api.brevo.com')) {
+    lastMailHtml = JSON.parse(opts.body).htmlContent;
     return new Response(JSON.stringify({ messageId: 'mock-id' }), { status: 201 });
   }
   return originalFetch(url);
@@ -168,7 +170,7 @@ await forgotPassword({
   request: jsonReq('https://forgehouse50.pages.dev/api/auth/forgot_password', { email: 'alpha@example.com' }),
   env,
 });
-const otpA = await db.prepare("SELECT code FROM otp_codes WHERE user_id = 'm_alpha' ORDER BY created_at DESC LIMIT 1").first();
+const otpA = { code: /letter-spacing:10px[^>]*>(\d{6})</.exec(lastMailHtml)[1] }; // codes are stored hashed; read from the email
 const rResetA = await resetPassword({
   request: jsonReq('https://forgehouse50.pages.dev/api/auth/reset_password', {
     email: 'alpha@example.com',

@@ -17,7 +17,7 @@ export async function onRequestPost({ request, env }) {
     const expires = new Date(Date.now() + OTP_TTL_MS).toISOString();
     await env.DB.prepare("INSERT INTO otp_codes (id, user_id, code, purpose, expires_at) VALUES (?, ?, ?, 'verify_email', ?)")
       .bind(uuid(), user.id, code, expires).run();
-    await sendEmail(env, { to: email, subject: 'Your ForgeHouse 50 verification code', html: otpEmailHtml(code, user.name) });
+    await sendEmail(env, { to: email, subject: 'Your ForgeHouse 50 verification code', html: otpEmailHtml(code, user.name), kind: 'verify_email' });
   }
   return json({ ok: true });
 }

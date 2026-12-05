@@ -10,6 +10,9 @@ export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days, rolling
 export const ADMIN_SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours fixed
 export const OTP_TTL_MS = 10 * 60 * 1000;         // 10 minutes
 export const OTP_MAX_ATTEMPTS = 5;
+export const OTP_RESET_TTL_MS = 15 * 60 * 1000;     // password-reset / leader-issued codes: 15 minutes
+export const RESET_RESEND_COOLDOWN_MS = 60 * 1000;  // visible 60 s resend cooldown
+export const RESET_MAX_PER_HOUR = 5;                // max reset codes per email per hour
 
 export const ADMIN_LOCKOUT_MAX_ATTEMPTS = 5;
 export const ADMIN_LOCKOUT_WINDOW_MINUTES = 15;
@@ -53,6 +56,17 @@ export async function verifyPassword(password, stored) {
   let diff = 0;
   for (let i = 0; i < candidate.length; i++) diff |= candidate.charCodeAt(i) ^ storedHex.charCodeAt(i);
   return diff === 0;
+}
+
+// Reset codes are stored hashed: "sha256:" + hex(SHA-256(otpId + ":" + code)). Legacy plain 6-digit rows still verify.
+export async function hashOtp(otpId, code) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${otpId}:${code}`));
+  return 'sha256:' + bytesToHex(new Uint8Array(b));
+}
+export async function otpMatches(row, code) {
+  const stored = String(row.code || '');
+  if (stored.startsWith('sha256:')) return (await hashOtp(row.id, code)) === stored;
+  return stored === code; // legacy plain row issued before this fix
 }
 
 export function generateOtp() {

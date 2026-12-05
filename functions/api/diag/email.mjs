@@ -60,5 +60,16 @@ export async function onRequestGet({ request, env }) {
     const r = await env.DB.prepare("SELECT substr(created_at,1,10) d, COUNT(*) n FROM otp_codes WHERE purpose='password_reset' GROUP BY d ORDER BY d DESC LIMIT 10").all();
     out.reset_requests_by_day = r.results;
   } catch (e) { out.db_error = String(e.message || e).slice(0, 100); }
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const t = await env.DB.prepare("SELECT kind, status, COUNT(*) n FROM email_log WHERE created_at >= ? GROUP BY kind, status").bind(since).all();
+    out.email_log_24h = t.results;
+    const d = await env.DB.prepare("SELECT substr(created_at,1,10) d, kind, COUNT(*) n FROM email_log WHERE status='sent' GROUP BY d, kind ORDER BY d DESC LIMIT 40").all();
+    out.email_log_sent_by_day = d.results;
+    const g = await env.DB.prepare("SELECT COUNT(*) n FROM email_log WHERE kind='guard' AND created_at >= ?").bind(day).first();
+    out.quota_warn_today = Number(g?.n || 0);
+    out.email_daily_limit = Number(env.EMAIL_DAILY_LIMIT) || 300;
+  } catch (e) { out.email_log_error = String(e.message || e).slice(0, 100); }
   return json(out);
 }

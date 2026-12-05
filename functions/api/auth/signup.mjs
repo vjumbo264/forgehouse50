@@ -49,6 +49,6 @@ export async function onRequestPost({ request, env }) {
   await env.DB.prepare("INSERT INTO otp_codes (id, user_id, code, purpose, expires_at) VALUES (?, ?, ?, 'verify_email', ?)")
     .bind(uuid(), userId, code, expires).run();
 
-  const sent = await sendEmail(env, { to: email, subject: 'Your ForgeHouse 50 verification code', html: otpEmailHtml(code, name) });
+  const sent = await sendEmail(env, { to: email, subject: 'Your ForgeHouse 50 verification code', html: otpEmailHtml(code, name), kind: 'verify_email' });
   return json({ ok: true, user_id: userId, email, email_sent: sent.ok, ...(sent.ok ? {} : { email_error: sent.error }) });
 }

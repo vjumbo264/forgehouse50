@@ -1,6 +1,6 @@
 // POST /api/auth/reset_password — verify reset OTP code and set new password.
 import { json, badRequest, unavailable, readJson, setSessionCookie } from "../../lib/http.mjs";
-import { hashPassword, createSession, OTP_MAX_ATTEMPTS } from "../../lib/auth.mjs";
+import { hashPassword, createSession, otpMatches, OTP_MAX_ATTEMPTS } from "../../lib/auth.mjs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }) {
     if (new Date(otp.expires_at).getTime() < nowMs) return badRequest("That code has expired — request a new one");
     if (otp.attempts >= OTP_MAX_ATTEMPTS) return badRequest("Too many attempts — request a new code");
 
-    if (otp.code !== code) {
+    if (!(await otpMatches(otp, code))) {
       await env.DB.prepare("UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?").bind(otp.id).run();
       return badRequest("Incorrect code");
     }
