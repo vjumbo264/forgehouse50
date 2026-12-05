@@ -1,0 +1,17 @@
+{
+ "known_member": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "message": "If an account exists for that email, a password reset code has been sent."
+  }
+ },
+ "unknown_email": {
+  "status": 200,
+  "body": {
+   "ok": true,
+   "message": "If an account exists for that email, a password reset code has been sent."
+  }
+ },
+ "otp_row_exists": 1
+}
