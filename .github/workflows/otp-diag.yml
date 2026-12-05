@@ -14,9 +14,8 @@ jobs:
         with: { node-version: 22 }
       - name: Query diagnostics endpoint
         env:
-          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TOK: ${{ secrets.OTP_DIAG_TOKEN }}
         run: |
-          TOK=$(printf 'fh50-otp-diag:%s' "$CF" | sha256sum | cut -d' ' -f1)
           mkdir -p docs
           curl -sS -m 60 -H "X-Diag-Token: $TOK" https://forgehouse50.pages.dev/api/diag/email -o docs/otp_diag_raw.json -w "HTTP %{http_code}\n"
           cat docs/otp_diag_raw.json

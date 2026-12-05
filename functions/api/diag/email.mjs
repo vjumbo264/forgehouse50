@@ -1,9 +1,8 @@
 // GET /api/diag/email — read-only Brevo account/deliverability diagnostics (OTP incident Dec 5).
-// Gated: requires header X-Diag-Token whose SHA-256 equals DIAG_TOKEN_SHA256. The token is derived inside the
-// GitHub Actions job from an existing Actions secret, so no new secret is stored and the key is never printed.
+// Gated: requires header X-Diag-Token whose SHA-256 equals DIAG_TOKEN_SHA256. The token is stored as the OTP_DIAG_TOKEN Actions secret (hash only here).
 import { json, forbidden } from "../../lib/http.mjs";
 
-const DIAG_TOKEN_SHA256 = "0d6be392ef4fb5127bdb1a393eb8b7152fb50f6110cc25420c6a3124dc956162";
+const DIAG_TOKEN_SHA256 = "318bbe6c794072a646b53441adc49fbc304af5dc256486be3ca07a01a3fc9330";
 
 async function sha256Hex(s) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
