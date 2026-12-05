@@ -21,7 +21,18 @@ async function brevo(env, path) {
 export async function onRequestGet({ request, env }) {
   const t = request.headers.get("X-Diag-Token") || "";
   if (!t || (await sha256Hex(t)) !== DIAG_TOKEN_SHA256) return forbidden();
+  const url = new URL(request.url);
   const out = { key_configured: !!env.BREVO_API_KEY };
+  if (url.searchParams.get("probe") === "1" && env.BREVO_API_KEY) {
+    // Probe: one transactional email to Victor's own sender address only (never a member). Reports raw provider status.
+    const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ sender: { name: "Forgehouse 50", email: "vjumbo264@gmail.com" }, to: [{ email: "vjumbo264+otpprobe@gmail.com" }], subject: "ForgeHouse 50 delivery probe", htmlContent: "<p>Delivery probe. No action needed.</p>" }),
+    });
+    let b = null; try { b = await r.json(); } catch {}
+    out.probe = { status: r.status, code: b?.code, message: b?.message, messageId: b?.messageId ? "present" : undefined };
+  }
   if (!env.BREVO_API_KEY) return json(out);
   const acc = await brevo(env, "/account");
   out.account_status = acc.status;
