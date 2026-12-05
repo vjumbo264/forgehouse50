@@ -1,0 +1,27 @@
+name: OTP email diagnostics
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/otp-diag.trigger']
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Query diagnostics endpoint
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          TOK=$(printf 'fh50-otp-diag:%s' "$CF" | sha256sum | cut -d' ' -f1)
+          mkdir -p docs
+          curl -sS -m 60 -H "X-Diag-Token: $TOK" https://forgehouse50.pages.dev/api/diag/email -o docs/otp_diag_raw.json -w "HTTP %{http_code}\n"
+          cat docs/otp_diag_raw.json
+      - name: Commit report
+        run: |
+          git config user.name "otp-diag"; git config user.email "otp-diag@users.noreply.github.com"
+          git add docs/otp_diag_raw.json; git commit -m "docs: otp diag raw report [skip ci]" || true
+          git pull --rebase -q || true; git push || true
