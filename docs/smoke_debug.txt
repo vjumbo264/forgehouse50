@@ -1,0 +1,21 @@
+Running post-deploy auth smoke check against https://forgehouse50.pages.dev
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected 401 for wrong password, got 429
+
+429 !== 401
+
+    at main (file:///home/runner/work/forgehouse50/forgehouse50/scripts/smoke_auth.mjs:77:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/forgehouse50/forgehouse50/scripts/smoke_auth.mjs:142:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 429,
+  expected: 401,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
