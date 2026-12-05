@@ -1,0 +1,56 @@
+{
+ "total_profiles": 19,
+ "email_not_normalized": 0,
+ "email_with_uppercase": 0,
+ "email_with_space": 0,
+ "null_or_empty_email": 0,
+ "otp_rows": [
+  {
+   "purpose": "password_reset",
+   "n": 3,
+   "last": "2026-11-18T08:51:09.556Z"
+  },
+  {
+   "purpose": "verify_email",
+   "n": 19,
+   "last": "2026-10-17T19:26:10.105Z"
+  }
+ ],
+ "tables": [
+  "_cf_KV",
+  "profiles",
+  "otp_codes",
+  "sessions",
+  "reading_days",
+  "reading_assignments",
+  "reading_progress",
+  "audio_progress",
+  "bookmarks",
+  "highlights",
+  "badges",
+  "user_badges",
+  "leaderboard_snapshots",
+  "user_reading_days",
+  "quiz_attempts",
+  "points",
+  "programme_config",
+  "final_rankings",
+  "final_rank_acks",
+  "admin_credentials",
+  "admin_sessions",
+  "admin_login_attempts",
+  "admin_audit",
+  "profile_pictures",
+  "profile_picture_uploads",
+  "leader_inbox_versions",
+  "community_replies",
+  "announcements",
+  "notes",
+  "leader_inbox",
+  "app_releases",
+  "community_chat_messages",
+  "community_chat_members",
+  "community_chat_thread_reads",
+  "install_reports"
+ ]
+}
