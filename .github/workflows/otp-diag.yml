@@ -17,7 +17,7 @@ jobs:
           TOK: ${{ secrets.OTP_DIAG_TOKEN }}
         run: |
           mkdir -p docs
-          curl -sS -m 60 -H "X-Diag-Token: $TOK" "https://forgehouse50.pages.dev/api/diag/email?probe=1" -o docs/otp_diag_raw.json -w "HTTP %{http_code}\n"
+          curl -sS -m 60 -H "X-Diag-Token: $TOK" "https://forgehouse50.pages.dev/api/diag/email?days=30" -o docs/otp_diag_raw.json -w "HTTP %{http_code}\n"
           cat docs/otp_diag_raw.json
       - name: Live forgot-password test (throwaway member)
         env:

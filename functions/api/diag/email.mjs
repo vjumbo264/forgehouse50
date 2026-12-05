@@ -23,7 +23,7 @@ export async function onRequestGet({ request, env }) {
   if (!t || (await sha256Hex(t)) !== DIAG_TOKEN_SHA256) return forbidden();
   const url = new URL(request.url);
   const out = { key_configured: !!env.BREVO_API_KEY };
-  if (url.searchParams.get("probe") === "1" && env.BREVO_API_KEY) {
+  if (url.searchParams.get("probe") === "1" && url.searchParams.get("send") === "1" && env.BREVO_API_KEY) {
     // Probe: one transactional email to Victor's own sender address only (never a member). Reports raw provider status.
     const r = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
@@ -43,7 +43,8 @@ export async function onRequestGet({ request, env }) {
   const snd = await brevo(env, "/senders");
   out.senders_status = snd.status;
   out.senders = (snd.body?.senders || []).map((s) => ({ email: mask(s.email), active: s.active }));
-  const ev = await brevo(env, "/smtp/statistics/events?limit=100&days=7&sort=desc");
+  const days = Math.min(30, Math.max(1, parseInt(url.searchParams.get("days") || "7", 10) || 7));
+  const ev = await brevo(env, `/smtp/statistics/events?limit=100&days=${days}&sort=desc`);
   out.events_status = ev.status;
   const tally = {}; const sample = [];
   for (const e of ev.body?.events || []) {
