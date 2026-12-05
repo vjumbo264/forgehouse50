@@ -23,7 +23,7 @@ async function recoverCode(userId) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function cleanup() {
-  for (const [sql, p] of [['DELETE FROM sessions WHERE user_id=?', [ID]], ['DELETE FROM otp_codes WHERE user_id=?', [ID]], ['DELETE FROM reset_code_audit WHERE target_user_id=?', [ID]],
+  for (const [sql, p] of [["DELETE FROM admin_login_attempts WHERE identifier LIKE '%otptest@gmail.com%'", []], ['DELETE FROM sessions WHERE user_id=?', [ID]], ['DELETE FROM otp_codes WHERE user_id=?', [ID]], ['DELETE FROM reset_code_audit WHERE target_user_id=?', [ID]],
     ['DELETE FROM admin_audit WHERE target_user_id=?', [ID]], ['DELETE FROM profiles WHERE id=?', [ID]], ['DELETE FROM admin_sessions WHERE admin_id=?', [ADM]], ['DELETE FROM admin_credentials WHERE id=?', [ADM]]]) { try { await q(sql, p); } catch (e) { console.error('cleanup warn', String(e.message).slice(0, 80)); } }
 }
 try {

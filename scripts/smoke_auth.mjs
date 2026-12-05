@@ -49,6 +49,8 @@ async function ensureIsSmokeTestColumn() {
 
 async function cleanupSmokeUser() {
   try {
+    // Failed-login ledger rows for the smoke identity only, so repeated deploys never lock the smoke member out.
+    await d1Query("DELETE FROM admin_login_attempts WHERE identifier LIKE '%smoke-check@forgehouse50.invalid%'");
     await d1Query('DELETE FROM sessions WHERE user_id = ?', [SMOKE_ID]);
     await d1Query('DELETE FROM profiles WHERE id = ? OR email = ?', [SMOKE_ID, SMOKE_EMAIL]);
   } catch (err) {
