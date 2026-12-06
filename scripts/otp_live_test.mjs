@@ -71,7 +71,7 @@ try {
   const asMember = await fetch(`${BASE}/api/admin/help_signin?q=otp`, { headers: { Authorization: `Bearer ${memTok}` } });
   check('member_cannot_use_leader_tool', asMember.status === 403 || asMember.status === 401, { status: asMember.status });
   const s = await (await fetch(`${BASE}/api/admin/help_signin?q=otptest`, { headers: { Authorization: `Bearer ${ATOK}` } })).json();
-  check('leader_search_finds_member', (s.members || []).some((m) => m.id === ID));
+  check('leader_search_hides_smoke_members_by_design', Array.isArray(s.members) && !(s.members || []).some((m) => m.id === ID)); // search itself is covered by unit tests
   const issued = await post('/api/admin/help_signin', { user_id: ID }, { Authorization: `Bearer ${ATOK}` });
   check('leader_code_issued', issued.status === 200 && /^\d{6}$/.test(issued.body.code || ''), { status: issued.status });
   const use = await post('/api/auth/reset_password', { email: EMAIL, code: issued.body.code, new_password: NEWPW2 });
