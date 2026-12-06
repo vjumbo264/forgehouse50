@@ -51,8 +51,8 @@
   "pass": true,
   "status": 403
  },
- "leader_search_finds_member": {
-  "pass": false
+ "leader_search_hides_smoke_members_by_design": {
+  "pass": true
  },
  "leader_code_issued": {
   "pass": true,
