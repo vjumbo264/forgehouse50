@@ -51,6 +51,8 @@
   "community_chat_messages",
   "community_chat_members",
   "community_chat_thread_reads",
-  "install_reports"
+  "install_reports",
+  "email_log",
+  "reset_code_audit"
  ]
 }

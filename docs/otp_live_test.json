@@ -1,17 +1,72 @@
 {
- "known_member": {
-  "status": 200,
-  "body": {
-   "ok": true,
-   "message": "If an account exists for that email, a password reset code has been sent."
+ "unknown_email_same_answer": {
+  "pass": true
+ },
+ "request_code_sent": {
+  "pass": true,
+  "status": 200
+ },
+ "cooldown_enforced": {
+  "pass": true,
+  "status": 429
+ },
+ "provider_accepted_and_logged": {
+  "pass": true,
+  "log": {
+   "status": "sent",
+   "provider_status": 201,
+   "error_code": null
   }
  },
- "unknown_email": {
-  "status": 200,
-  "body": {
-   "ok": true,
-   "message": "If an account exists for that email, a password reset code has been sent."
-  }
+ "send_counted": {
+  "pass": true
  },
- "otp_row_exists": 1
+ "provider_log_shows_delivered": {
+  "pass": true
+ },
+ "code_stored_hashed_and_recoverable": {
+  "pass": true
+ },
+ "wrong_code_rejected": {
+  "pass": true,
+  "status": 400
+ },
+ "reset_with_code": {
+  "pass": true,
+  "status": 200
+ },
+ "old_session_revoked": {
+  "pass": true
+ },
+ "login_new_password": {
+  "pass": true
+ },
+ "login_old_password_rejected": {
+  "pass": true
+ },
+ "code_single_use": {
+  "pass": true
+ },
+ "member_cannot_use_leader_tool": {
+  "pass": true,
+  "status": 403
+ },
+ "leader_search_finds_member": {
+  "pass": false
+ },
+ "leader_code_issued": {
+  "pass": true,
+  "status": 200
+ },
+ "leader_code_works_in_member_step": {
+  "pass": true,
+  "status": 200
+ },
+ "leader_code_single_use": {
+  "pass": true
+ },
+ "leader_issue_audited": {
+  "pass": true
+ },
+ "throwaway_deleted": true
 }
